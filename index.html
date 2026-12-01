@@ -2003,12 +2003,15 @@ function musUI(){var b=$('mb');if(b){b.textContent=MUS.on?'🎵':'🔇';$('mus')
 function muStart(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Muzik tidak disokong');return}
  if(!MUS.ac){MUS.ac=new AC();MUS.gain=MUS.ac.createGain();MUS.gain.gain.value=0;MUS.gain.connect(MUS.ac.destination)}
  MUS.ac.resume();MUS.on=true;MUS.next=MUS.ac.currentTime+.1;clearInterval(MUS.timer);MUS.timer=setInterval(musSched,150);applyDuck();musUI();
- S.set.mus='on';save()}catch(e){toast('Muzik tidak dapat dimainkan')}}
+ S.set.mus='on';save();setTimeout(function(){try{if(MUS.on&&MUS.ac.state!=='running')toast('Muzik belum keluar. Pastikan telefon tidak dalam mod senyap dan naikkan volum, kemudian ketik 🎵 sekali lagi.')}catch(x){}},900)}catch(e){toast('Muzik tidak dapat dimainkan')}}
 function muStop(){MUS.on=false;clearInterval(MUS.timer);applyDuck();musUI();S.set.mus='off';save()}
 function musInit(){var w=h('div',{id:'mus',title:'Muzik latar',class:'off'},[h('button',{id:'mb','aria-label':'Muzik hidup/mati',onclick:function(){MUS.on?muStop():muStart()}},'🔇'),
   h('input',{type:'range',id:'mv2',min:'0',max:'1',step:'0.05',value:'0.4','aria-label':'Kuat suara muzik',oninput:function(e){MUS.vol=+e.target.value;applyDuck()}})]);document.body.appendChild(w);
- var first=function(e){document.removeEventListener('pointerdown',first,true);document.removeEventListener('keydown',first,true);if(e.target&&e.target.closest&&e.target.closest('#mus'))return;if(S.set.mus!=='off')muStart()};
- document.addEventListener('pointerdown',first,true);document.addEventListener('keydown',first,true);
+ var gest=function(e){if(e&&e.target&&e.target.closest&&e.target.closest('#mus'))return;
+  if(!MUS.on){if(S.set.mus!=='off'&&!MUS.tried){MUS.tried=1;muStart()}}
+  else if(MUS.ac&&MUS.ac.state!=='running'){try{MUS.ac.resume()}catch(x){}}};
+ ['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,gest,true)});
+ setTimeout(function(){if(!MUS.on&&S.set.mus!=='off')toast('🎵 Ketik di mana-mana untuk mula muzik, atau butang 🔇 di kiri bawah')},1500);
  document.addEventListener('visibilitychange',function(){try{if(!MUS.ac||!MUS.on)return;document.hidden?MUS.ac.suspend():MUS.ac.resume()}catch(e){}})}
 function header(){var e=$('top');e.innerHTML='';
  add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
