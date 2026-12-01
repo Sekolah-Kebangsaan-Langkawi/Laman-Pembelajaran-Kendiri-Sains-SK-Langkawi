@@ -228,6 +228,9 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 .homefab:active{transform:scale(.92)}
 .top .logo{cursor:pointer}
 
+.mubtn{width:40px;height:40px;border-radius:50%;border:3px solid var(--bd);background:var(--cy);font-size:1.25rem;cursor:pointer;flex:0 0 auto}
+.top .xp{flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -1887,7 +1890,7 @@ var ART={
 <script>
 (function(){
 var KEY='sainsKSSR_v1';
-var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],tp:{},set:{dark:false,fs:16,snd:true,save:true}};
+var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],tp:{},set:{dark:false,fs:16,snd:true,save:true,mus:false,vol:50}};
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  var s={};for(var k in DEF)s[k]=(d[k]!==undefined&&d[k]!==null)?d[k]:JSON.parse(JSON.stringify(DEF[k]));
  s.set=Object.assign({},DEF.set,d.set||{});return s}
@@ -1976,8 +1979,32 @@ function checkBadges(){BADGES.forEach(function(b){if(S.badges.indexOf(b.id)<0&&b
 /* ===== Tema, header, nav ===== */
 function applyTheme(){var r=document.documentElement;r.setAttribute('data-theme',S.set.dark?'dark':'light');r.style.fontSize=S.set.fs+'px';
  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.set.dark?'#241a52':'#7c3aed')}
+
+/* ===== Muzik latar menenangkan (dijana, tiada fail luaran) ===== */
+var MU={ctx:null,m:null,t:null,on:false};
+var CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,261.63,349.23],[196,246.94,392]],PENT=[523.25,587.33,659.25,783.99,880,1046.5];
+function muVol(){return Math.max(0,Math.min(1,(S.set.vol==null?50:S.set.vol)/100))*0.16}
+function muNote(f,t,dur,type,peak,att){var c=MU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(MU.bus);o.start(t);o.stop(t+dur+.1)}
+function muStart(){if(MU.on)return;try{
+ var C=window.AudioContext||window.webkitAudioContext;if(!C){toast('Muzik tidak disokong');return}
+ if(!MU.ctx){var c=MU.ctx=new C(),m=MU.m=c.createGain(),lp=c.createBiquadFilter(),dl=c.createDelay(),fb=c.createGain(),bus=MU.bus=c.createGain();
+  lp.type='lowpass';lp.frequency.value=1800;dl.delayTime.value=.42;fb.gain.value=.38;
+  bus.connect(lp);lp.connect(m);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(m);m.connect(c.destination)}
+ var c=MU.ctx;if(c.state==='suspended')c.resume();
+ MU.m.gain.cancelScheduledValues(c.currentTime);MU.m.gain.setValueAtTime(0.0001,c.currentTime);MU.m.gain.linearRampToValueAtTime(muVol(),c.currentTime+3);
+ MU.on=true;var bar=0,nxt=c.currentTime+.1;
+ function sched(){if(!MU.on)return;var cc=MU.ctx;
+  while(nxt<cc.currentTime+6){var ch=CH[bar%4];ch.forEach(function(f,i){muNote(f/2,nxt+i*.12,9,'sine',.18,2.5)});muNote(ch[0]/4,nxt,9,'sine',.2,2.5);
+   for(var k=0;k<3;k++){if(Math.random()<.8)muNote(PENT[Math.floor(Math.random()*PENT.length)],nxt+1.2+k*2.4+Math.random()*.6,3.2,'triangle',.07,.05)}
+   nxt+=8;bar++}}
+ sched();MU.t=setInterval(sched,1500)}catch(e){toast('Muzik tidak dapat dimainkan')}}
+function muStop(){MU.on=false;clearInterval(MU.t);try{var c=MU.ctx;if(c){MU.m.gain.cancelScheduledValues(c.currentTime);MU.m.gain.setValueAtTime(MU.m.gain.value,c.currentTime);MU.m.gain.linearRampToValueAtTime(0.0001,c.currentTime+1);setTimeout(function(){if(!MU.on)c.suspend()},1200)}}catch(e){}}
+function muSet(on){S.set.mus=on;save();if(on)muStart();else muStop();header();if(st.view==='profile')VIEWS.profile()}
+document.addEventListener('visibilitychange',function(){try{if(document.hidden){if(MU.on&&MU.ctx)MU.ctx.suspend()}else if(MU.on&&MU.ctx)MU.ctx.resume()}catch(e){}});
+document.addEventListener('click',function f(){if(S.set.mus&&!MU.on)muStart();document.removeEventListener('click',f)},true);
 function header(){var e=$('top');e.innerHTML='';
- add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
+ add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('button',{class:'mubtn','aria-label':'Muzik latar',onclick:function(){muSet(!S.set.mus)},style:'padding:0'},S.set.mus?'🎵':'🔇'),h('div',{class:'xp'},'⭐ '+S.xp)])}
 var NAV=[['home','🏠','Utama'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['analisis','📊','Analisis'],['badges','🏅','Lencana'],['profile','👤','Profil']];
 function nav(){var n=$('nav');n.innerHTML='';var fab=$('homefab');if(!fab){fab=h('button',{id:'homefab',class:'homefab','aria-label':'Kembali ke menu utama',onclick:function(){go('home')}},'🏠');document.body.appendChild(fab)}fab.style.display=st.view==='home'?'none':'flex';var cur=st.view==='uji'?'ujian':st.view==='topic'?'home':st.view==='glos'?'latih':st.view==='feedback'?'profile':st.view;
  var w=h('div');NAV.forEach(function(x){w.appendChild(h('button',{'aria-current':cur===x[0]?'page':null,onclick:function(){go(x[0])}},[h('span',{class:'e'},x[1]),x[2]]))});n.appendChild(w)}
@@ -2459,6 +2486,8 @@ VIEWS.profile=function(){
  var set=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Tetapan'),
   row('Mod gelap',h('button',{class:'btn sec',onclick:function(){S.set.dark=!S.set.dark;save();applyTheme();VIEWS.profile()}},S.set.dark?'Hidup':'Mati')),
   row('Simpan markah dan analisis jawapan',h('button',{class:'btn sec',onclick:function(){S.set.save=S.set.save===false;save();VIEWS.profile()}},S.set.save===false?'Mati':'Hidup')),
+  row('Muzik latar menenangkan 🎵',h('button',{class:'btn sec',onclick:function(){muSet(!S.set.mus)}},S.set.mus?'Hidup':'Mati')),
+  row('Kuat suara muzik',h('input',{type:'range',min:'10',max:'100',value:String(S.set.vol==null?50:S.set.vol),style:'width:150px;margin:0',oninput:function(){S.set.vol=+this.value;save();if(MU.m&&MU.on)MU.m.gain.value=muVol()}})),
   row('Bunyi',h('button',{class:'btn sec',onclick:function(){S.set.snd=!S.set.snd;save();VIEWS.profile()}},S.set.snd?'Hidup':'Mati')),
   row('Saiz tulisan ('+S.set.fs+')',h('div',{class:'row',style:'margin:0;flex-wrap:nowrap'},[
    h('button',{class:'btn sec','aria-label':'Kecilkan',onclick:function(){S.set.fs=Math.max(14,S.set.fs-2);save();applyTheme();VIEWS.profile()}},'A−'),
