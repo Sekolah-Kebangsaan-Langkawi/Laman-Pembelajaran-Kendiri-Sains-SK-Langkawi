@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sains Kendiri">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2476,8 +2475,6 @@ VIEWS.badges=function(){
 /* ===== Profil ===== */
 function copyText(t,ok){try{navigator.clipboard.writeText(t).then(function(){toast(ok||'Disalin')},fb)}catch(e){fb()}
  function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(ok||'Disalin')}catch(e){toast('Gagal menyalin')}a.remove()}}
-var installEv=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEv=e});
 VIEWS.profile=function(){
  var root=h('div'),acc=S.stat.a?Math.round(S.stat.c/S.stat.a*100):0;
  var nm=h('input',{type:'text',placeholder:'Nama saintis muda',value:S.name,maxlength:'30'});
@@ -2500,7 +2497,6 @@ VIEWS.profile=function(){
   row('Saiz tulisan ('+S.set.fs+')',h('div',{class:'row',style:'margin:0;flex-wrap:nowrap'},[
    h('button',{class:'btn sec','aria-label':'Kecilkan',onclick:function(){S.set.fs=Math.max(14,S.set.fs-2);save();applyTheme();VIEWS.profile()}},'A−'),
    h('button',{class:'btn sec','aria-label':'Besarkan',onclick:function(){S.set.fs=Math.min(22,S.set.fs+2);save();applyTheme();VIEWS.profile()}},'A+')]))]);
- if(installEv)set.appendChild(row('Pasang sebagai aplikasi',h('button',{class:'btn',onclick:function(){installEv.prompt();installEv=null}},'Pasang')));
  root.appendChild(set);
  var code=h('textarea',{placeholder:'Tampal kod sandaran di sini untuk pulihkan...',rows:'3'});
  root.appendChild(h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Sandaran kemajuan'),h('p',{class:'note'},'Simpan kod ini untuk pindah kemajuan ke peranti lain.'),code,
