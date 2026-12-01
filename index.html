@@ -212,6 +212,18 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 .conf span{position:absolute;top:-30px;animation:fall 2.4s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 
+.tcard.weak{border-color:#e11d48;background:#fff1f2;box-shadow:4px 4px 0 #e11d48}
+[data-theme=dark] .tcard.weak{background:#4c0519}
+.prog.sm{height:10px;margin:0;flex:1}
+.arow{display:flex;align-items:center;gap:10px;margin:8px 0}.arow span{width:104px;font-weight:700}.arow b{width:44px;text-align:right}
+.trow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;margin-bottom:8px;border:2px solid var(--line)}
+.trow.bad{border-color:#e11d48;background:#fff1f2}.trow.mid{border-color:#f59e0b;background:#fffbeb}.trow.good{border-color:#16a34a;background:#f0fdf4}
+[data-theme=dark] .trow.bad{background:#4c0519}[data-theme=dark] .trow.mid{background:#451a03}[data-theme=dark] .trow.good{background:#052e16}
+.trow .ic{font-size:1.6rem}.trow .tx{flex:1;min-width:0}.trow .tx b,.trow .tx small{display:block}.trow .pc{font-family:Bungee,sans-serif;font-size:1.1rem}
+.trow .btn{margin:0;padding:6px 12px}
+.wq{padding:8px 0;border-bottom:2px dashed var(--line)}.wq small{color:var(--mut)}
+.lowrow td{color:#e11d48;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -1871,7 +1883,7 @@ var ART={
 <script>
 (function(){
 var KEY='sainsKSSR_v1';
-var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],set:{dark:false,fs:16,snd:true}};
+var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],tp:{},set:{dark:false,fs:16,snd:true,save:true}};
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  var s={};for(var k in DEF)s[k]=(d[k]!==undefined&&d[k]!==null)?d[k]:JSON.parse(JSON.stringify(DEF[k]));
  s.set=Object.assign({},DEF.set,d.set||{});return s}
@@ -1962,7 +1974,7 @@ function applyTheme(){var r=document.documentElement;r.setAttribute('data-theme'
  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.set.dark?'#241a52':'#7c3aed')}
 function header(){var e=$('top');e.innerHTML='';
  add(e,[h('div',{class:'logo'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
-var NAV=[['home','📚','Belajar'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['badges','🏅','Lencana'],['profile','👤','Profil']];
+var NAV=[['home','📚','Belajar'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['analisis','📊','Analisis'],['badges','🏅','Lencana'],['profile','👤','Profil']];
 function nav(){var n=$('nav');n.innerHTML='';var cur=st.view==='uji'?'ujian':st.view==='topic'?'home':st.view==='glos'?'latih':st.view==='feedback'?'profile':st.view;
  var w=h('div');NAV.forEach(function(x){w.appendChild(h('button',{'aria-current':cur===x[0]?'page':null,onclick:function(){go(x[0])}},[h('span',{class:'e'},x[1]),x[2]]))});n.appendChild(w)}
 var VIEWS={};
@@ -1998,9 +2010,10 @@ VIEWS.home=function(){
   list.forEach(function(t){if(t.tema!==last){last=t.tema;box.appendChild(h('div',{class:'tema',style:'background:'+(TEMA[t.tema]||'#7c3aed')},t.tema));grid=h('div',{class:'grid'});box.appendChild(grid)}grid.appendChild(tcard(t))});
   if(!a.length)box.appendChild(h('div',{class:'card'},'Kandungan Tahun '+st.year+' sedang disediakan. Cuba Tahun 1 dahulu! 🚀'))}
  q.oninput=draw;draw();mount(root)};
-function tcard(t,withYear){var ok=avail(t),d=S.done[t.id];
- return h('button',{class:'tcard'+(ok?'':' lock'),onclick:function(){if(!ok){toast('Kandungan topik ini akan datang 🔒');return}openTopic(t.id,'nota')}},[
-  h('div',{class:'ic'},t.ic),h('div',{class:'tx'},[h('b',null,t.tajuk),h('small',null,(withYear?'Tahun '+t.y+' · ':'')+(ok?(S.read[t.id]?'📖 ':'')+'':'Akan datang')),ok?starEl(d?d.stars:0):null])])}
+function weakOf(id){var o=S.tp&&S.tp[id];return o&&o.a>=3?Math.round(o.c/o.a*100):null}
+function tcard(t,withYear){var ok=avail(t),d=S.done[t.id],wk=weakOf(t.id),weak=wk!==null&&wk<60;
+ return h('button',{class:'tcard'+(ok?'':' lock')+(weak?' weak':''),onclick:function(){if(!ok){toast('Kandungan topik ini akan datang 🔒');return}openTopic(t.id,'nota')}},[
+  h('div',{class:'ic'},t.ic),h('div',{class:'tx'},[h('b',null,t.tajuk),h('small',null,(withYear?'Tahun '+t.y+' · ':'')+(ok?(S.read[t.id]?'📖 ':'')+(weak?'⚠️ Perlu diperkukuh ('+wk+'%)':''):'Akan datang')),ok?starEl(d?d.stars:0):null])])}
 function openTopic(id,tab){st.topic=id;st.tab=tab||'nota';st.view='topic';S.last=id;save();nav();VIEWS.topic()}
 
 VIEWS.topic=function(){
@@ -2140,17 +2153,13 @@ function runList(list,o){
   root.appendChild(box);mount(root);
   if(end){var iv=setInterval(function(){var left=end-Date.now();tmEl.textContent=mmss(left);if(left<=0){clearInterval(iv);over=true;toast('Masa tamat!');result()}},500);timers.push(iv)}
   renderQuestion(qs[i].q,box,function(ok){
-   var k=qs[i].k;S.stat.a++;if(ok)S.stat.c++;
-   var wi=S.wrong.indexOf(k);
-   if(ok&&wi>=0){S.wrong.splice(wi,1);S.fixed=(S.fixed||0)+1}
-   if(!ok&&wi<0)S.wrong.push(k);
-   save();if(ok)correct++;rec.push(ok);i++;step()},o.mode==='latihan')}
+   record(qs[i].k,ok);if(ok)correct++;rec.push(ok);i++;step()},o.mode==='latihan')}
  function result(){showResult(qs,rec,o,over,function(){runList(list,o)})}
  step()}
 
 function showResult(qs,rec,o,over,again){
   clearTimers();var correct=0;rec.forEach(function(x){if(x)correct++});var p=Math.round(correct/qs.length*100),s=starsOf(p),root=h('div',{class:'card result'});
-  if(o.ujian){S.ujian.push({y:o.ujian.y,t:o.ujian.t,s:o.ujian.s,p:p,d:today()});S.ujian=S.ujian.slice(-30);save()}
+  if(o.ujian&&S.set.save!==false){S.ujian.push({y:o.ujian.y,t:o.ujian.t,s:o.ujian.s,p:p,d:today()});S.ujian=S.ujian.slice(-30);save()}
   var xp=correct*(o.mode==='kuiz'?5:2)+(o.topic&&s===3?10:0),bonus=0;
   if(o.topic){var d=S.done[o.topic.id]||{best:0,stars:0};if(p>d.best)d.best=p;if(s>d.stars)d.stars=s;S.done[o.topic.id]=d}
   if(o.daily&&S.daily!==today()){S.daily=today();bonus=20}
@@ -2170,7 +2179,7 @@ function showResult(qs,rec,o,over,again){
   mount(root)}
 
 function mmss(ms){var t=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(t/60))+':'+pad(t%60)}
-function record(k,ok){S.stat.a++;if(ok)S.stat.c++;var wi=S.wrong.indexOf(k);if(ok&&wi>=0){S.wrong.splice(wi,1);S.fixed=(S.fixed||0)+1}if(!ok&&wi<0)S.wrong.push(k);save()}
+function record(k,ok){if(S.set.save===false)return;var id0=k.split('|')[0],r0=bankByKey(k),lv0=(r0&&r0.lv)||'S';S.tp=S.tp||{};var o0=S.tp[id0]=S.tp[id0]||{a:0,c:0,R:[0,0],S:[0,0],T:[0,0]};o0.a++;o0[lv0][1]++;if(ok){o0.c++;o0[lv0][0]++}S.stat.a++;if(ok)S.stat.c++;var wi=S.wrong.indexOf(k);if(ok&&wi>=0){S.wrong.splice(wi,1);S.fixed=(S.fixed||0)+1}if(!ok&&wi<0)S.wrong.push(k);save()}
 function runPaged(list,o){
  var qs=list.slice(),PER=10,pages=Math.ceil(qs.length/PER),rec=new Array(qs.length),pg=0,over=false,end=Date.now()+o.time*1000,answered=0,warned=false;
  var root=h('div'),pageEls=[],chips=h('div',{class:'chips'}),info=h('div',{class:'qnum'}),tm=h('div',{class:'timer'},mmss(end-Date.now()));
@@ -2358,6 +2367,51 @@ function gameRoda(){var pr=[['⭐',5],['💎',10],['🎁',8],['🍀',6],['🌟',
    renderQuestion(q,c,function(r){if(r){confetti();endGame('roda',p[1],p[1],'Menang '+p[1]+' ⭐ Bintang! 🎉')}else endGame('roda',1,1,'Tak apa, cuba lagi! Dapat 1 bintang')},true)},2200))}},'🎡 Putar!');
  root.appendChild(b);root.appendChild(box);mount(root)}
 
+
+/* ===== Analisis ===== */
+function lvAcc(o,l){return o[l][1]?Math.round(o[l][0]/o[l][1]*100):null}
+function reportText(){var L=['LAPORAN SAINS KSSR','Nama: '+(S.name||'-'),'Tarikh: '+today(),'Jumlah soalan: '+S.stat.a+' | Ketepatan: '+(S.stat.a?Math.round(S.stat.c/S.stat.a*100):0)+'%','Bintang: '+S.xp,''];
+ var ts=TOPICS.filter(function(t){return S.tp&&S.tp[t.id]}).map(function(t){var o=S.tp[t.id];return {t:t,p:Math.round(o.c/o.a*100),a:o.a}}).sort(function(a,b){return a.p-b.p});
+ L.push('PRESTASI MENGIKUT TOPIK (paling lemah dahulu):');ts.forEach(function(x){L.push((x.p<60&&x.a>=3?'[LEMAH] ':'')+'Tahun '+x.t.y+' '+x.t.tajuk+': '+x.p+'% ('+x.a+' soalan)')});
+ if(S.ujian.length){L.push('','KEPUTUSAN UPSA/UASA:');S.ujian.slice(-10).forEach(function(u){L.push(u.d+' Tahun '+u.y+' '+u.t+': '+u.s+' ('+u.p+'%)')})}
+ return L.join('\n')}
+VIEWS.analisis=function(){
+ var root=h('div');
+ root.appendChild(h('div',{class:'card hero'},[h('h2',null,'Analisis Saya 📊'),h('p',null,'Lihat topik yang kuat dan topik yang perlu diperkukuh.'),h('div',{class:'dood'},'🔍')]));
+ if(S.set.save===false)root.appendChild(h('div',{class:'card fb wrong'},'Simpan markah dimatikan. Hidupkan di Profil untuk mula merekod jawapan.'));
+ var rows=[];TOPICS.forEach(function(t){var o=S.tp&&S.tp[t.id];if(o&&o.a)rows.push({t:t,o:o,p:Math.round(o.c/o.a*100)})});
+ if(!rows.length){root.appendChild(h('div',{class:'card'},[h('b',null,'Belum ada data'),h('p',null,'Jawab latihan, kuiz atau ujian dahulu. Analisis akan muncul di sini.')]));mount(root);return}
+ var acc=Math.round(S.stat.c/Math.max(S.stat.a,1)*100),tot={R:[0,0],S:[0,0],T:[0,0]};
+ rows.forEach(function(r){['R','S','T'].forEach(function(l){tot[l][0]+=r.o[l][0];tot[l][1]+=r.o[l][1]})});
+ root.appendChild(h('div',{class:'stats'},[h('div',{class:'stat'},[h('b',null,String(S.stat.a)),h('span',null,'Soalan dijawab')]),h('div',{class:'stat'},[h('b',null,acc+'%'),h('span',null,'Ketepatan')]),h('div',{class:'stat'},[h('b',null,String(rows.length)),h('span',null,'Topik dicuba')]),h('div',{class:'stat'},[h('b',null,String(S.wrong.length)),h('span',null,'Perlu ulang kaji')])]));
+ var lc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Mengikut aras soalan')]);
+ [['R','Rendah','🟢'],['S','Sederhana','🟡'],['T','Tinggi','🔴']].forEach(function(x){var v=tot[x[0]][1]?Math.round(tot[x[0]][0]/tot[x[0]][1]*100):null;
+  lc.appendChild(h('div',{class:'arow'},[h('span',null,x[2]+' '+x[1]),h('div',{class:'prog sm'},h('i',{style:'width:'+(v||0)+'%'})),h('b',null,v===null?'-':v+'%')]))});
+ root.appendChild(lc);
+ var weak=rows.filter(function(r){return r.o.a>=3&&r.p<60}).sort(function(a,b){return a.p-b.p});
+ function drill(r){var pre=r.t.id+'|',wr=S.wrong.filter(function(k){return k.indexOf(pre)===0}).map(refByKey).filter(Boolean),rest=shuffle(refs(r.t)).filter(function(x){return wr.indexOf(x)<0});
+  runList(wr.concat(rest).slice(0,10),{mode:'kuiz',title:'Perkukuh: '+r.t.tajuk,review:true,back:function(){go('analisis')}})}
+ function trow(r,cls){var wk=S.wrong.filter(function(k){return k.indexOf(r.t.id+'|')===0}).length;
+  return h('div',{class:'trow '+cls},[h('div',{class:'ic'},r.t.ic),h('div',{class:'tx'},[h('b',null,r.t.tajuk),h('small',null,'Tahun '+r.t.y+' · '+r.o.c+'/'+r.o.a+' betul'+(wk?' · '+wk+' salah belum dibetulkan':'')),h('div',{class:'prog sm'},h('i',{style:'width:'+r.p+'%'}))]),h('div',{class:'pc'},r.p+'%'),h('button',{class:'btn',onclick:function(){drill(r)}},'Latih')])}
+ var wc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'⚠️ Perlu diperkukuh')]);
+ if(weak.length)weak.slice(0,8).forEach(function(r){wc.appendChild(trow(r,'bad'))});else wc.appendChild(h('p',null,'Tiada topik lemah buat masa ini. Teruskan! (topik dikira lemah jika di bawah 60% selepas sekurang-kurangnya 3 soalan)'));
+ root.appendChild(wc);
+ var mid=rows.filter(function(r){return r.o.a>=3&&r.p>=60&&r.p<80}).sort(function(a,b){return a.p-b.p});
+ if(mid.length){var mc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'🟡 Hampir mahir')]);mid.slice(0,6).forEach(function(r){mc.appendChild(trow(r,'mid'))});root.appendChild(mc)}
+ var strong=rows.filter(function(r){return r.o.a>=3&&r.p>=80}).sort(function(a,b){return b.p-a.p});
+ if(strong.length){var sc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'🌟 Topik kuat')]);strong.slice(0,6).forEach(function(r){sc.appendChild(trow(r,'good'))});root.appendChild(sc)}
+ var wq=S.wrong.map(refByKey).filter(Boolean);
+ if(wq.length){var qc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'❌ Soalan yang masih salah ('+wq.length+')')]);
+  wq.slice(0,5).forEach(function(r){var q=r.q;qc.appendChild(h('div',{class:'wq'},[h('small',null,(byId(r.k.split('|')[0])||{}).tajuk||''),h('div',null,typeof q.q==='string'?q.q:'Soalan')]))});
+  qc.appendChild(h('button',{class:'btn',onclick:function(){runList(wq.slice(0,10),{mode:'latihan',title:'Ulang Kaji',back:function(){go('analisis')}})}},'🔁 Ulang kaji kesilapan'));root.appendChild(qc)}
+ if(S.ujian.length){var uc=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'📝 Keputusan UPSA / UASA')]);
+  var tb=h('table');tb.appendChild(h('tr',null,[h('th',null,'Tarikh'),h('th',null,'Ujian'),h('th',null,'Skor')]));
+  S.ujian.slice(-8).reverse().forEach(function(u){tb.appendChild(h('tr',{class:u.p<50?'lowrow':''},[h('td',null,u.d),h('td',null,'Th'+u.y+' '+u.t),h('td',null,u.s+' ('+u.p+'%)'+(u.p<50?' ⚠️':''))]))});uc.appendChild(tb);root.appendChild(uc)}
+ root.appendChild(h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Simpan laporan'),h('p',{class:'note'},'Salin atau muat turun laporan untuk ditunjukkan kepada guru atau ibu bapa.'),h('div',{class:'row'},[
+  h('button',{class:'btn sec',onclick:function(){copyText(reportText(),'Laporan disalin')}},'📋 Salin laporan'),
+  h('button',{class:'btn',onclick:function(){try{var b=new Blob([reportText()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='laporan-sains-'+(S.name||'murid')+'.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){copyText(reportText(),'Muat turun tidak disokong, laporan disalin')}}},'⬇️ Muat turun')])]));
+ mount(root)};
+
 /* ===== Lencana ===== */
 VIEWS.badges=function(){
  var root=h('div'),g=h('div',{class:'bgrid'});
@@ -2388,6 +2442,7 @@ VIEWS.profile=function(){
  function row(txt,btn){return h('div',{class:'setrow'},[h('span',null,txt),btn])}
  var set=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Tetapan'),
   row('Mod gelap',h('button',{class:'btn sec',onclick:function(){S.set.dark=!S.set.dark;save();applyTheme();VIEWS.profile()}},S.set.dark?'Hidup':'Mati')),
+  row('Simpan markah dan analisis jawapan',h('button',{class:'btn sec',onclick:function(){S.set.save=S.set.save===false;save();VIEWS.profile()}},S.set.save===false?'Mati':'Hidup')),
   row('Bunyi',h('button',{class:'btn sec',onclick:function(){S.set.snd=!S.set.snd;save();VIEWS.profile()}},S.set.snd?'Hidup':'Mati')),
   row('Saiz tulisan ('+S.set.fs+')',h('div',{class:'row',style:'margin:0;flex-wrap:nowrap'},[
    h('button',{class:'btn sec','aria-label':'Kecilkan',onclick:function(){S.set.fs=Math.max(14,S.set.fs-2);save();applyTheme();VIEWS.profile()}},'A−'),
