@@ -1927,7 +1927,7 @@ function speak(t){
 }
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 
-/* ===== Tahap, siri, XP ===== */
+/* ===== Tahap, siri, Bintang ===== */
 var TITLES=['Pelajar Baharu','Penyiasat Muda','Pemerhati Tekun','Penyelidik Cilik','Saintis Muda','Saintis Hebat','Pakar Sains','Profesor Cilik'];
 function lvl(){return Math.floor(Math.sqrt(S.xp/20))+1}
 function lvlTitle(){return TITLES[Math.min(lvl()-1,TITLES.length-1)]}
@@ -1941,8 +1941,8 @@ var BADGES=[
  {id:'b1',ic:'🌟',n:'Langkah Pertama',d:'Selesaikan 1 topik',f:function(){return doneCount()>=1}},
  {id:'b2',ic:'🔬',n:'Penyiasat',d:'Selesaikan 5 topik',f:function(){return doneCount()>=5}},
  {id:'b3',ic:'🏅',n:'Bintang Tiga',d:'3 bintang dalam satu topik',f:function(){return anyStars(3)}},
- {id:'b4',ic:'⚡',n:'100 XP',d:'Kumpul 100 XP',f:function(){return S.xp>=100}},
- {id:'b5',ic:'🚀',n:'500 XP',d:'Kumpul 500 XP',f:function(){return S.xp>=500}},
+ {id:'b4',ic:'⚡',n:'100 Bintang',d:'Kumpul 100 Bintang Penguasaan',f:function(){return S.xp>=100}},
+ {id:'b5',ic:'🚀',n:'500 Bintang',d:'Kumpul 500 Bintang Penguasaan',f:function(){return S.xp>=500}},
  {id:'b6',ic:'🎮',n:'Pemain Hebat',d:'Cuba semua permainan',f:function(){return S.games.memory&&S.games.pantas&&S.games.teka}},
  {id:'b7',ic:'🏆',n:'Juara Tahun 1',d:'Semua topik Tahun 1 selesai',f:function(){return yearTopics(1).filter(avail).every(function(t){return S.done[t.id]})}},
  {id:'b8',ic:'🔥',n:'Siri 3 Hari',d:'Belajar 3 hari berturut-turut',f:function(){return S.streak.best>=3}},
@@ -1976,7 +1976,7 @@ VIEWS.home=function(){
  root.appendChild(factCard());
  root.appendChild(h('div',{class:'stats'},[
   h('div',{class:'stat'},[h('b',null,String(dn)),h('span',null,'Topik siap')]),
-  h('div',{class:'stat'},[h('b',null,String(S.xp)),h('span',null,'XP')]),
+  h('div',{class:'stat'},[h('b',null,String(S.xp)),h('span',null,'⭐ Bintang')]),
   h('div',{class:'stat'},[h('b',null,'🔥'+streakNow()),h('span',null,'Siri hari')]),
   h('div',{class:'stat'},[h('b',null,String(S.badges.length)),h('span',null,'Lencana')])]));
  var lt=S.last&&byId(S.last);
@@ -2018,7 +2018,7 @@ VIEWS.topic=function(){
   c.appendChild(h('ul',{class:'nota'},t.nota.map(function(n){return h('li',null,n)})));
   body.appendChild(c);
   body.appendChild(h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Perbendaharaan kata'),h('div',{class:'vocab'},t.v.map(function(v){return h('div',null,[h('b',null,v[0]),' — '+v[1]])}))]));
-  body.appendChild(S.read[t.id]?h('div',{class:'fb good'},'✅ Nota sudah dibaca. Teruskan ke latihan!'):h('button',{class:'btn',onclick:function(){S.read[t.id]=1;save();addXP(5);toast('+5 XP 📖');VIEWS.topic()}},'✅ Saya sudah faham'));
+  body.appendChild(S.read[t.id]?h('div',{class:'fb good'},'✅ Nota sudah dibaca. Teruskan ke latihan!'):h('button',{class:'btn',onclick:function(){S.read[t.id]=1;save();addXP(5);toast('+5 ⭐ Bintang 📖');VIEWS.topic()}},'✅ Saya sudah faham'));
  }else if(st.tab==='kad'){flash(t,body)}
  else if(st.tab==='kuiz'){var d=S.done[t.id],bk=bank(t);
   body.appendChild(h('div',{class:'card'},[h('p',null,'Kuiz 10 soalan pelbagai aras dan jenis. Jawapan dipaparkan di hujung. Dapatkan 3 bintang!'),d?h('p',{class:'note'},'Terbaik '+d.best+'%'):null,d?starEl(d.stars):null,
@@ -2159,7 +2159,7 @@ function showResult(qs,rec,o,over,again){
   root.appendChild(h('h2',null,p>=90?'Hebat sungguh!':p>=70?'Bagus!':p>=40?'Boleh tahan!':'Jangan putus asa!'));
   if(o.topic)root.appendChild(starEl(s));
   root.appendChild(h('div',{class:'sc'},correct+' / '+qs.length+' ('+p+'%)'));
-  root.appendChild(h('p',null,'+'+(xp+bonus)+' XP'+(bonus?' (termasuk bonus cabaran harian)':'')));
+  root.appendChild(h('p',null,'+'+(xp+bonus)+' ⭐ Bintang'+(bonus?' (termasuk bonus cabaran harian)':'')));
   var lt={R:[0,0],S:[0,0],T:[0,0]};qs.forEach(function(r,k){if(r.lv&&rec[k]!==undefined){lt[r.lv][1]++;if(rec[k])lt[r.lv][0]++}});
   if(qs[0].lv&&rec.length){var lb=h('table');lb.appendChild(h('tr',null,[h('th',null,'Aras'),h('th',null,'Betul')]));['R','S','T'].forEach(function(l){if(lt[l][1])lb.appendChild(h('tr',null,[h('td',null,LVN[l]),h('td',null,lt[l][0]+' / '+lt[l][1])]))});root.appendChild(lb)}
   if(o.ujian){var tp=p>=90?6:p>=75?5:p>=60?4:p>=45?3:p>=30?2:1;root.appendChild(h('div',{class:'fb good'},'Tahap penguasaan (anggaran): TP'+tp));if(over)root.appendChild(h('div',{class:'note'},'Masa tamat. Soalan yang belum dijawab dikira salah.'))}
@@ -2209,7 +2209,7 @@ VIEWS.latih=function(){
  var dn=S.daily===today();
  root.appendChild(h('button',{class:'card gcard',onclick:function(){var all=allRefs();if(!all.length)return;
   runList(shuffle(all,rng(hashStr(today()))).slice(0,5),{mode:'kuiz',title:'Cabaran Harian',daily:true,review:true,back:back})}},[
-  h('b',null,'📅 Cabaran Harian'),h('div',null,dn?'✅ Sudah siap hari ini. Boleh cuba lagi tanpa bonus.':'5 soalan baharu setiap hari · bonus 20 XP')]));
+  h('b',null,'📅 Cabaran Harian'),h('div',null,dn?'✅ Sudah siap hari ini. Boleh cuba lagi tanpa bonus.':'5 soalan baharu setiap hari · bonus 20 bintang')]));
  root.appendChild(h('button',{class:'card gcard',onclick:function(){var a=allRefs(st.year);if(!a.length)a=allRefs();
   runList(shuffle(a).slice(0,10),{mode:'kuiz',title:'Ujian Campuran',review:true,back:back})}},[
   h('b',null,'🎲 Ujian Campuran'),h('div',null,'10 soalan rawak dari Tahun '+st.year+' (ubah tahun di Belajar)')]));
@@ -2269,12 +2269,12 @@ function pool(){var ts=TOPICS.filter(function(t){return avail(t)&&t.y===st.year}
 VIEWS.games=function(){
  var root=h('div'),ts=pool();
  root.appendChild(h('div',{class:'card hero'},[h('h2',null,'Zon Permainan 🎮'),h('p',null,'Bermain dengan topik Tahun '+ts[0].y+'. Tukar tahun di Belajar.'),h('div',{class:'dood'},'🚀')]));
- [['memory','🧠 Kad Ingatan','Padankan istilah dengan maksud',gameMemory],['pantas','⚡ Betul atau Salah Pantas','30 saat, jawab sebanyak mungkin',gamePantas],['teka','🔤 Teka Perkataan','Teka istilah sains (6 nyawa)',gameTeka],['roket','🚀 Misi Roket','Jawab 10 soalan, terbangkan roket ke bulan!',gameRoket],['roda','🎡 Roda Bertuah','Putar roda, jawab soalan bonus, menang XP',gameRoda],['fakta','🤯 Tahukah Anda?','Fakta daripada nota Tahun 1–6',gameFakta],['eks','🧪 Makmal Mini','Aktiviti eksperimen ikut buku teks dan DSKP',gameEks]].forEach(function(g){
+ [['memory','🧠 Kad Ingatan','Padankan istilah dengan maksud',gameMemory],['pantas','⚡ Betul atau Salah Pantas','30 saat, jawab sebanyak mungkin',gamePantas],['teka','🔤 Teka Perkataan','Teka istilah sains (6 nyawa)',gameTeka],['roket','🚀 Misi Roket','Jawab 10 soalan, terbangkan roket ke bulan!',gameRoket],['roda','🎡 Roda Bertuah','Putar roda, jawab soalan bonus, menang bintang',gameRoda],['fakta','🤯 Tahukah Anda?','Fakta daripada nota Tahun 1–6',gameFakta],['eks','🧪 Makmal Mini','Aktiviti eksperimen ikut buku teks dan DSKP',gameEks]].forEach(function(g){
   root.appendChild(h('button',{class:'card gcard',onclick:g[3]},[h('b',null,g[1]),h('div',null,g[2]),S.games[g[0]]?h('small',null,'🏅 Skor terbaik: '+S.games[g[0]]):null]))});
  mount(root)};
 function endGame(key,score,xp,msg){if(score>=3&&key!=='roket'&&key!=='roda')confetti();
  if(!S.games[key]||score>S.games[key])S.games[key]=score||1;addXP(xp);
- mount(h('div',{class:'card result'},[h('div',{class:'big'},'🎉'),h('h2',null,msg),h('p',null,'+'+xp+' XP'),h('button',{class:'btn',onclick:function(){go('games')}},'Kembali')]))}
+ mount(h('div',{class:'card result'},[h('div',{class:'big'},'🎉'),h('h2',null,msg),h('p',null,'+'+xp+' ⭐ Bintang'),h('button',{class:'btn',onclick:function(){go('games')}},'Kembali')]))}
 function gameMemory(){
  var vs=[];pool().forEach(function(t){t.v.forEach(function(v){vs.push(v)})});
  vs=shuffle(vs).slice(0,6);var cards=[];
@@ -2349,13 +2349,13 @@ function gameRoket(){var qs=qPool(10);if(!qs.length){toast('Tiada soalan');retur
  pos();mount(root);step()}
 function gameRoda(){var pr=[['⭐',5],['💎',10],['🎁',8],['🍀',6],['🌟',12],['🔥',9]],root=h('div'),wheel=h('div',{class:'wheel'},'🎡'),box=h('div'),spun=false;
  root.appendChild(h('button',{class:'back',onclick:function(){go('games')}},'← Keluar'));
- root.appendChild(h('div',{class:'card hero'},[h('h2',null,'Roda Bertuah 🎡'),h('p',null,'Putar roda, dapat hadiah, jawab soalan bonus untuk menang XP.')]));
+ root.appendChild(h('div',{class:'card hero'},[h('h2',null,'Roda Bertuah 🎡'),h('p',null,'Putar roda, dapat hadiah, jawab soalan bonus untuk menang bintang.')]));
  root.appendChild(wheel);
  var b=h('button',{class:'btn',onclick:function(){if(spun)return;spun=true;b.disabled=true;var n=0,iv=setInterval(function(){wheel.textContent=pr[n++%pr.length][0];beep(true)},120);
   timers.push(iv);timers.push(setTimeout(function(){clearInterval(iv);var p=pr[Math.floor(Math.random()*pr.length)];wheel.textContent=p[0];wheel.classList.add('hit');
-   var q=qPool(1)[0];if(!q){endGame('roda',p[1],p[1],'Hadiah '+p[1]+' XP');return}
-   box.innerHTML='';var c=h('div',{class:'card'});c.appendChild(h('div',{class:'qnum'},'Soalan bonus '+p[0]+' bernilai '+p[1]+' XP'));box.appendChild(c);
-   renderQuestion(q,c,function(r){if(r){confetti();endGame('roda',p[1],p[1],'Menang '+p[1]+' XP! 🎉')}else endGame('roda',1,1,'Tak apa, cuba lagi! Dapat 1 XP')},true)},2200))}},'🎡 Putar!');
+   var q=qPool(1)[0];if(!q){endGame('roda',p[1],p[1],'Hadiah '+p[1]+' ⭐ Bintang');return}
+   box.innerHTML='';var c=h('div',{class:'card'});c.appendChild(h('div',{class:'qnum'},'Soalan bonus '+p[0]+' bernilai '+p[1]+' ⭐ Bintang'));box.appendChild(c);
+   renderQuestion(q,c,function(r){if(r){confetti();endGame('roda',p[1],p[1],'Menang '+p[1]+' ⭐ Bintang! 🎉')}else endGame('roda',1,1,'Tak apa, cuba lagi! Dapat 1 bintang')},true)},2200))}},'🎡 Putar!');
  root.appendChild(b);root.appendChild(box);mount(root)}
 
 /* ===== Lencana ===== */
@@ -2378,7 +2378,7 @@ VIEWS.profile=function(){
  var avs=h('div',{class:'avs'});
  ['🧑‍🔬','👩‍🔬','🦸','🐱','🐼','🦊','🐸','🤖','🦄','👽'].forEach(function(a){avs.appendChild(h('button',{class:S.av===a?'on':'','aria-label':'Avatar '+a,onclick:function(){S.av=a;save();header();VIEWS.profile()}},a))});
  root.appendChild(h('div',{class:'card'},[h('div',{class:'avbig'},S.av),h('h2',null,'Tahap '+lvl()+': '+lvlTitle()),
-  h('div',{class:'prog'},h('i',{style:'width:'+lvlPct()+'%'})),h('div',{class:'note'},S.xp+' XP · '+lvlPct()+'% ke tahap seterusnya'),
+  h('div',{class:'prog'},h('i',{style:'width:'+lvlPct()+'%'})),h('div',{class:'note'},S.xp+' ⭐ Bintang · '+lvlPct()+'% ke tahap seterusnya'),
   h('label',null,'Nama'),nm,h('label',null,'Avatar'),avs]));
  root.appendChild(h('div',{class:'stats'},[
   h('div',{class:'stat'},[h('b',null,'🔥'+streakNow()),h('span',null,'Siri semasa')]),
