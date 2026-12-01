@@ -224,6 +224,10 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 .wq{padding:8px 0;border-bottom:2px dashed var(--line)}.wq small{color:var(--mut)}
 .lowrow td{color:#e11d48;font-weight:700}
 
+.homefab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;border:4px solid var(--bd);background:var(--yl);font-size:1.8rem;align-items:center;justify-content:center;box-shadow:var(--sh);cursor:pointer;padding:0}
+.homefab:active{transform:scale(.92)}
+.top .logo{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -1973,9 +1977,9 @@ function checkBadges(){BADGES.forEach(function(b){if(S.badges.indexOf(b.id)<0&&b
 function applyTheme(){var r=document.documentElement;r.setAttribute('data-theme',S.set.dark?'dark':'light');r.style.fontSize=S.set.fs+'px';
  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.set.dark?'#241a52':'#7c3aed')}
 function header(){var e=$('top');e.innerHTML='';
- add(e,[h('div',{class:'logo'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
-var NAV=[['home','📚','Belajar'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['analisis','📊','Analisis'],['badges','🏅','Lencana'],['profile','👤','Profil']];
-function nav(){var n=$('nav');n.innerHTML='';var cur=st.view==='uji'?'ujian':st.view==='topic'?'home':st.view==='glos'?'latih':st.view==='feedback'?'profile':st.view;
+ add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
+var NAV=[['home','🏠','Utama'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['analisis','📊','Analisis'],['badges','🏅','Lencana'],['profile','👤','Profil']];
+function nav(){var n=$('nav');n.innerHTML='';var fab=$('homefab');if(!fab){fab=h('button',{id:'homefab',class:'homefab','aria-label':'Kembali ke menu utama',onclick:function(){go('home')}},'🏠');document.body.appendChild(fab)}fab.style.display=st.view==='home'?'none':'flex';var cur=st.view==='uji'?'ujian':st.view==='topic'?'home':st.view==='glos'?'latih':st.view==='feedback'?'profile':st.view;
  var w=h('div');NAV.forEach(function(x){w.appendChild(h('button',{'aria-current':cur===x[0]?'page':null,onclick:function(){go(x[0])}},[h('span',{class:'e'},x[1]),x[2]]))});n.appendChild(w)}
 var VIEWS={};
 function go(v){st.view=v;nav();VIEWS[v]()}
