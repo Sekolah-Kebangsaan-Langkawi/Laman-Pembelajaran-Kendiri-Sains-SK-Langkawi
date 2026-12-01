@@ -231,6 +231,11 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 .mubtn{width:40px;height:40px;border-radius:50%;border:3px solid var(--bd);background:var(--cy);font-size:1.25rem;cursor:pointer;flex:0 0 auto}
 .top .xp{flex:0 0 auto}
 
+#mus{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:150;display:flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--bd);border-radius:999px;padding:4px 10px 4px 4px;box-shadow:3px 3px 0 var(--bd)}
+#mus button{font-size:1.3rem;border:3px solid var(--bd);background:var(--yl);border-radius:50%;width:40px;height:40px;cursor:pointer;line-height:1;padding:0}
+#mus input{width:80px;accent-color:#7c3aed;margin:0;padding:0;border:0;box-shadow:none;background:none}
+#mus.off input{opacity:.35}
+
 </style>
 </head>
 <body>
@@ -1890,7 +1895,7 @@ var ART={
 <script>
 (function(){
 var KEY='sainsKSSR_v1';
-var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],tp:{},set:{dark:false,fs:16,snd:true,save:true,mus:false,vol:50}};
+var DEF={xp:0,done:{},badges:[],games:{},name:'',av:'🧑‍🔬',streak:{last:'',n:0,best:0},stat:{a:0,c:0},wrong:[],read:{},daily:'',last:'',ujian:[],tp:{},set:{dark:false,fs:16,snd:true,save:true,mus:'auto'}};
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  var s={};for(var k in DEF)s[k]=(d[k]!==undefined&&d[k]!==null)?d[k]:JSON.parse(JSON.stringify(DEF[k]));
  s.set=Object.assign({},DEF.set,d.set||{});return s}
@@ -1932,19 +1937,20 @@ try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickV
 function speak(t){
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('Pelayar ini tiada fungsi suara. Cuba buka di Chrome/Safari (bukan dalam aplikasi lain).');return}
  try{
-  speechSynthesis.cancel();pickVoice();
+  speechSynthesis.cancel();pickVoice();MUS.d.sp=1;applyDuck();
   var parts=String(t).replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[t],n=0,bad=false;
   parts.forEach(function(p){
    var u=new SpeechSynthesisUtterance(p.trim());u.rate=.9;
    if(_vo){u.voice=_vo;u.lang=_vo.lang}else u.lang='ms-MY';
    u.onerror=function(e){if(!bad&&e.error!=='canceled'&&e.error!=='interrupted'){bad=true;toast('Suara tidak dapat dimainkan di sini. Cuba buka laman ini terus di Chrome/Safari.')}};
+   if(n===parts.length-1){u.onend=function(){MUS.d.sp=0;applyDuck()}}
    speechSynthesis.speak(u);n++;
   });
   if(!_vo)toast('Suara Bahasa Melayu tiada pada peranti; guna suara lalai.');
   setTimeout(function(){try{if(!speechSynthesis.speaking&&!speechSynthesis.pending&&!bad){toast('Suara tidak dapat dimainkan di sini. Cuba buka laman ini terus di Chrome/Safari.')}}catch(e){}},1500);
  }catch(e){toast('Suara tidak disokong pada peranti ini')}
 }
-function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel();MUS.d.sp=0;applyDuck()}catch(e){}}
 
 /* ===== Tahap, siri, Bintang ===== */
 var TITLES=['Pelajar Baharu','Penyiasat Muda','Pemerhati Tekun','Penyelidik Cilik','Saintis Muda','Saintis Hebat','Pakar Sains','Profesor Cilik'];
@@ -1980,31 +1986,32 @@ function checkBadges(){BADGES.forEach(function(b){if(S.badges.indexOf(b.id)<0&&b
 function applyTheme(){var r=document.documentElement;r.setAttribute('data-theme',S.set.dark?'dark':'light');r.style.fontSize=S.set.fs+'px';
  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.set.dark?'#241a52':'#7c3aed')}
 
-/* ===== Muzik latar menenangkan (dijana, tiada fail luaran) ===== */
-var MU={ctx:null,m:null,t:null,on:false};
-var CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,261.63,349.23],[196,246.94,392]],PENT=[523.25,587.33,659.25,783.99,880,1046.5];
-function muVol(){return Math.max(0,Math.min(1,(S.set.vol==null?50:S.set.vol)/100))*0.16}
-function muNote(f,t,dur,type,peak,att){var c=MU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
- g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(MU.bus);o.start(t);o.stop(t+dur+.1)}
-function muStart(){if(MU.on)return;try{
- var C=window.AudioContext||window.webkitAudioContext;if(!C){toast('Muzik tidak disokong');return}
- if(!MU.ctx){var c=MU.ctx=new C(),m=MU.m=c.createGain(),lp=c.createBiquadFilter(),dl=c.createDelay(),fb=c.createGain(),bus=MU.bus=c.createGain();
-  lp.type='lowpass';lp.frequency.value=1800;dl.delayTime.value=.42;fb.gain.value=.38;
-  bus.connect(lp);lp.connect(m);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(m);m.connect(c.destination)}
- var c=MU.ctx;if(c.state==='suspended')c.resume();
- MU.m.gain.cancelScheduledValues(c.currentTime);MU.m.gain.setValueAtTime(0.0001,c.currentTime);MU.m.gain.linearRampToValueAtTime(muVol(),c.currentTime+3);
- MU.on=true;var bar=0,nxt=c.currentTime+.1;
- function sched(){if(!MU.on)return;var cc=MU.ctx;
-  while(nxt<cc.currentTime+6){var ch=CH[bar%4];ch.forEach(function(f,i){muNote(f/2,nxt+i*.12,9,'sine',.18,2.5)});muNote(ch[0]/4,nxt,9,'sine',.2,2.5);
-   for(var k=0;k<3;k++){if(Math.random()<.8)muNote(PENT[Math.floor(Math.random()*PENT.length)],nxt+1.2+k*2.4+Math.random()*.6,3.2,'triangle',.07,.05)}
-   nxt+=8;bar++}}
- sched();MU.t=setInterval(sched,1500)}catch(e){toast('Muzik tidak dapat dimainkan')}}
-function muStop(){MU.on=false;clearInterval(MU.t);try{var c=MU.ctx;if(c){MU.m.gain.cancelScheduledValues(c.currentTime);MU.m.gain.setValueAtTime(MU.m.gain.value,c.currentTime);MU.m.gain.linearRampToValueAtTime(0.0001,c.currentTime+1);setTimeout(function(){if(!MU.on)c.suspend()},1200)}}catch(e){}}
-function muSet(on){S.set.mus=on;save();if(on)muStart();else muStop();header();if(st.view==='profile')VIEWS.profile()}
-document.addEventListener('visibilitychange',function(){try{if(document.hidden){if(MU.on&&MU.ctx)MU.ctx.suspend()}else if(MU.on&&MU.ctx)MU.ctx.resume()}catch(e){}});
-document.addEventListener('click',function f(){if(S.set.mus&&!MU.on)muStart();document.removeEventListener('click',f)},true);
+/* ===== Muzik latar (gaya sama seperti laman English Is Fun) ===== */
+var MUS={ac:null,on:false,vol:.4,gain:null,timer:null,next:0,step:0,d:{sp:0}};
+function m2f(m){return 440*Math.pow(2,(m-69)/12)}
+function applyDuck(){try{if(MUS.gain){var dk=MUS.d.sp?.3:1;MUS.gain.gain.setTargetAtTime(MUS.on?MUS.vol*dk:0,MUS.ac.currentTime,.25)}}catch(e){}}
+function tone(t,f,dur,type,vol){var ac=MUS.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+dur+.05)}
+var CH=[[48,[60,64,67]],[43,[59,62,67]],[45,[57,60,64]],[41,[57,60,65]]];
+var MEL=[[76,79,76,72],[74,79,74,71],[72,76,72,69],[69,72,77,0],[79,76,79,81],[79,74,71,74],[76,72,69,72],[77,72,69,0]];
+var ARP=[0,1,2,1,0,1,2,1];
+function musSched(){var ac=MUS.ac,beat=.625,e=beat/2;while(MUS.next<ac.currentTime+.6){var st=MUS.step%64,bar=Math.floor(st/8),ei=st%8,ch=CH[bar%4],t=MUS.next;
+ tone(t,m2f(ch[1][ARP[ei]]),e*1.8,'sine',.07);
+ if(ei%2===0){var n=MEL[bar][ei/2];if(n)tone(t,m2f(n),beat*(MEL[bar][ei/2+1]===0?1.8:.9),'triangle',.13)}
+ if(ei===0||ei===4)tone(t,m2f(ch[0]),beat*1.6,'sine',.16);
+ MUS.next+=e;MUS.step++}}
+function musUI(){var b=$('mb');if(b){b.textContent=MUS.on?'🎵':'🔇';$('mus').className=MUS.on?'':'off'}}
+function muStart(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Muzik tidak disokong');return}
+ if(!MUS.ac){MUS.ac=new AC();MUS.gain=MUS.ac.createGain();MUS.gain.gain.value=0;MUS.gain.connect(MUS.ac.destination)}
+ MUS.ac.resume();MUS.on=true;MUS.next=MUS.ac.currentTime+.1;clearInterval(MUS.timer);MUS.timer=setInterval(musSched,150);applyDuck();musUI();
+ S.set.mus='on';save()}catch(e){toast('Muzik tidak dapat dimainkan')}}
+function muStop(){MUS.on=false;clearInterval(MUS.timer);applyDuck();musUI();S.set.mus='off';save()}
+function musInit(){var w=h('div',{id:'mus',title:'Muzik latar',class:'off'},[h('button',{id:'mb','aria-label':'Muzik hidup/mati',onclick:function(){MUS.on?muStop():muStart()}},'🔇'),
+  h('input',{type:'range',id:'mv2',min:'0',max:'1',step:'0.05',value:'0.4','aria-label':'Kuat suara muzik',oninput:function(e){MUS.vol=+e.target.value;applyDuck()}})]);document.body.appendChild(w);
+ var first=function(e){document.removeEventListener('pointerdown',first,true);document.removeEventListener('keydown',first,true);if(e.target&&e.target.closest&&e.target.closest('#mus'))return;if(S.set.mus!=='off')muStart()};
+ document.addEventListener('pointerdown',first,true);document.addEventListener('keydown',first,true);
+ document.addEventListener('visibilitychange',function(){try{if(!MUS.ac||!MUS.on)return;document.hidden?MUS.ac.suspend():MUS.ac.resume()}catch(e){}})}
 function header(){var e=$('top');e.innerHTML='';
- add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('button',{class:'mubtn','aria-label':'Muzik latar',onclick:function(){muSet(!S.set.mus)},style:'padding:0'},S.set.mus?'🎵':'🔇'),h('div',{class:'xp'},'⭐ '+S.xp)])}
+ add(e,[h('button',{class:'logo','aria-label':'Menu utama',onclick:function(){go('home')},style:'padding:0'},S.av),h('div',{class:'ttl'},[h('h1',null,'Saintis Muda'),h('small',null,(S.name?S.name+' · ':'')+'Tahap '+lvl()+' '+lvlTitle())]),h('div',{class:'xp'},'⭐ '+S.xp)])}
 var NAV=[['home','🏠','Utama'],['latih','✏️','Latih'],['ujian','📝','Ujian'],['games','🎮','Main'],['analisis','📊','Analisis'],['badges','🏅','Lencana'],['profile','👤','Profil']];
 function nav(){var n=$('nav');n.innerHTML='';var fab=$('homefab');if(!fab){fab=h('button',{id:'homefab',class:'homefab','aria-label':'Kembali ke menu utama',onclick:function(){go('home')}},'🏠');document.body.appendChild(fab)}fab.style.display=st.view==='home'?'none':'flex';var cur=st.view==='uji'?'ujian':st.view==='topic'?'home':st.view==='glos'?'latih':st.view==='feedback'?'profile':st.view;
  var w=h('div');NAV.forEach(function(x){w.appendChild(h('button',{'aria-current':cur===x[0]?'page':null,onclick:function(){go(x[0])}},[h('span',{class:'e'},x[1]),x[2]]))});n.appendChild(w)}
@@ -2486,8 +2493,6 @@ VIEWS.profile=function(){
  var set=h('div',{class:'card'},[h('h3',{style:'margin-top:0'},'Tetapan'),
   row('Mod gelap',h('button',{class:'btn sec',onclick:function(){S.set.dark=!S.set.dark;save();applyTheme();VIEWS.profile()}},S.set.dark?'Hidup':'Mati')),
   row('Simpan markah dan analisis jawapan',h('button',{class:'btn sec',onclick:function(){S.set.save=S.set.save===false;save();VIEWS.profile()}},S.set.save===false?'Mati':'Hidup')),
-  row('Muzik latar menenangkan 🎵',h('button',{class:'btn sec',onclick:function(){muSet(!S.set.mus)}},S.set.mus?'Hidup':'Mati')),
-  row('Kuat suara muzik',h('input',{type:'range',min:'10',max:'100',value:String(S.set.vol==null?50:S.set.vol),style:'width:150px;margin:0',oninput:function(){S.set.vol=+this.value;save();if(MU.m&&MU.on)MU.m.gain.value=muVol()}})),
   row('Bunyi',h('button',{class:'btn sec',onclick:function(){S.set.snd=!S.set.snd;save();VIEWS.profile()}},S.set.snd?'Hidup':'Mati')),
   row('Saiz tulisan ('+S.set.fs+')',h('div',{class:'row',style:'margin:0;flex-wrap:nowrap'},[
    h('button',{class:'btn sec','aria-label':'Kecilkan',onclick:function(){S.set.fs=Math.max(14,S.set.fs-2);save();applyTheme();VIEWS.profile()}},'A−'),
@@ -2527,7 +2532,7 @@ VIEWS.feedback=function(){
  root.appendChild(h('div',{class:'card'},[h('h2',null,'Maklum balas 💬'),h('p',{class:'note'},'Bantu kami memperbaiki laman ini.'),nm,ty,stars,msg,hp,send,res]));
  mount(root)};
 
-applyTheme();header();checkBadges();go('home');
+applyTheme();header();musInit();checkBadges();go('home');
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 
