@@ -29,12 +29,13 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font-family:"Fredoka","Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:1rem;line-height:1.5;font-weight:500;
   background-color:var(--bg);background-image:radial-gradient(var(--bd) 1.2px,transparent 1.3px);background-size:22px 22px;background-attachment:fixed}
-#app{max-width:780px;margin:0 auto;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#app{max-width:none;margin:0;min-height:100vh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--cy);outline-offset:2px}
 h1,h2,h3{font-family:"Bungee","Fredoka",system-ui,sans-serif;font-weight:400;letter-spacing:.3px;line-height:1.15}
 h2{font-size:1.25rem;margin:0 0 6px}h3{font-size:1.02rem;margin:14px 0 8px}
-.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;background:var(--pri);color:#fff;position:sticky;top:0;z-index:20;border-bottom:4px solid var(--bd);box-shadow:0 4px 0 var(--pk)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;background:var(--pri);color:#fff;border-bottom:4px solid var(--bd)}
+.stk{position:sticky;top:0;z-index:30;box-shadow:0 4px 0 var(--pk)}
 .top .logo{font-size:26px;line-height:1;width:46px;height:46px;border-radius:50%;background:var(--yl);border:3px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transform:rotate(-6deg)}
 .top .ttl{flex:1;min-width:0}
 .top h1{margin:0;font-size:1.05rem;color:var(--yl);text-shadow:2px 2px 0 var(--bd)}
@@ -169,12 +170,12 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 .glos div span{flex:1}
 .glos button{border:0;background:none;font-size:1.2rem}
 .speak{border:3px solid var(--bd);background:var(--cy);color:#1b1340;border-radius:999px;padding:4px 14px;font-weight:700;box-shadow:var(--sh2);margin-bottom:10px}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:var(--card);border-top:4px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.bottom>div{display:flex;width:100%;max-width:780px;gap:4px}
-.bottom button{flex:1;border:0;background:none;padding:4px 2px;border-radius:12px;color:var(--mut);font-weight:700;font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:0}
-.bottom button .e{font-size:1.45rem;line-height:1.1}
-.bottom button[aria-current=page]{color:#fff;background:var(--pk);border:3px solid var(--bd);box-shadow:var(--sh2);transform:translateY(-6px) rotate(-2deg)}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--yl);color:#1b1340;border:3px solid var(--bd);box-shadow:var(--sh);padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90%;text-align:center;font-weight:700}
+.bottom{display:flex;background:var(--card);border-bottom:4px solid var(--bd);padding:4px 6px}
+.bottom>div{display:flex;width:100%;gap:4px}
+.bottom button{flex:1;border:0;background:none;padding:3px 2px;border-radius:12px;color:var(--mut);font-weight:700;font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer}
+.bottom button .e{font-size:1.3rem;line-height:1.1}
+.bottom button[aria-current=page]{color:#fff;background:var(--pk);border:3px solid var(--bd);box-shadow:var(--sh2)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--yl);color:#1b1340;border:3px solid var(--bd);box-shadow:var(--sh);padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90%;text-align:center;font-weight:700}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .hide{display:none!important}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.top h1{font-size:.92rem}.hero .dood{font-size:2.6rem}}
@@ -215,9 +216,9 @@ th,td{border-bottom:2px dashed var(--line);padding:6px 4px;text-align:left}
 </head>
 <body>
 <div id="app">
-  <header class="top" id="top"></header>
+  <div class="stk"><header class="top" id="top"></header>
+  <nav class="bottom" id="nav" aria-label="Menu utama"></nav></div>
   <main id="view" tabindex="-1"></main>
-  <nav class="bottom" id="nav" aria-label="Menu utama"></nav>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 <noscript>Laman ini memerlukan JavaScript untuk berfungsi.</noscript>
